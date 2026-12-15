@@ -57,7 +57,7 @@ if (!process.argv.includes('--bridge-version-fixture')) {
     t.mock.method(globalThis, 'fetch', forbidden);
     const events = new EventEmitter();
     const socketReady = once(events, 'socket', { signal: t.signal });
-    const socket = { ev: new EventEmitter(), sendMessage: forbidden };
+    const socket = { ev: new EventEmitter(), ws: new EventEmitter(), sendMessage: forbidden, sendMessageAck: forbidden };
     const auth = { creds: {}, keys: {} };
     const libraryVersion = [2, 3000, 1];
     const webVersion = [2, 3000, 2];
@@ -89,6 +89,7 @@ if (!process.argv.includes('--bridge-version-fixture')) {
     assert.equal(fetchWebVersion.mock.callCount(), 1);
     assert.equal(fetchLibraryVersion.mock.callCount(), 0);
     assert.equal(useAuth.mock.callCount(), 1);
+    assert.equal(socket.ws.listenerCount('CB:status'), 1);
     assert.equal(forbidden.mock.callCount(), 0);
     assert.equal(server.listening, true);
   });
